@@ -125,7 +125,7 @@ void readCache(CACHE_BLOCK **cache, uint32_t address, int offsetBits,
         }
     }
 
-    // falha de leitura busca bloco na memória principal e carrega na cache 
+    // falha de leitura busca bloco na memória principal e carrega na cache
     miss_counter.read++;
     mem_counter.read++;
     loadBlock(cache, set_index, tag, set_blocks, replace_pol, 0);
@@ -133,7 +133,7 @@ void readCache(CACHE_BLOCK **cache, uint32_t address, int offsetBits,
 
 /*
  * escrita na cache.
- * 
+ *
  * acerto: verifica valid == 1.
  * falha write-through escreve direto na memória, NÃO carrega bloco.
  * falha write-back  carrega bloco com dirty = 1.
@@ -203,7 +203,7 @@ void subLruTime(CACHE_BLOCK **cache, int sets, int set_blocks) {
 int main(int argc, char *argv[]) {
     if (argc != 10) {
         printf("Invalid parameters\n");
-        printf("cachesim.exe <inFile> <outFile> <writePolicy> <blockSize> <blocks> <ways> <hitTime> <replacePolicy> <w/rTime>\n");
+        printf("Uso: cachesim.exe <arquivo de entrada> <arquivo de saida> <politica de escrita> <tamanho do bloco> <total de blocos> <vias> <tempo de hit> <politica de substituicao> <tempo leit/escr MP>\n");
         return 1;
     }
 
@@ -217,7 +217,7 @@ int main(int argc, char *argv[]) {
     char replace_pol[7]; strcpy(replace_pol, argv[8]);
     int  wr_time    = atoi(argv[9]);
 
-   
+
     if ((set_blocks < 1 || set_blocks > blocks) ||
         !isPowerOfTwo(block_size) || !isPowerOfTwo(blocks)) {
         return 1;
@@ -225,7 +225,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    //srand chamado uma única vez no início do programa 
+    //srand chamado uma única vez no início do programa
     //tava dando erro
     srand(time(NULL));
 
@@ -238,7 +238,7 @@ int main(int argc, char *argv[]) {
 
     file = fopen(in_filename, "r");
     if (file == NULL) {
-        printf("Error on open in file\n");
+        printf("Erro abrindo arquivo\n");
         return 1;
     }
 
@@ -270,23 +270,23 @@ int main(int argc, char *argv[]) {
 
     file = fopen(out_filename, "a");
     if (file == NULL) {
-        printf("Error on open out file\n");
+        printf("Erro abrindo arquivo\n");
         return 1;
     }
 
-    // cabeçalho de parâmetros 
-    fprintf(file, "In filename: %s\n", in_filename);
-    fprintf(file, "Write policy: %s\n", write_pol ? "write-back" : "write-through");
-    fprintf(file, "Block size: %d bytes\n", block_size);
-    fprintf(file, "Blocks: %d\n", blocks);
-    fprintf(file, "Block per set(ways): %d\n", set_blocks);
-    fprintf(file, "Hit time: %d ns\n", hit_time);
-    // "Raplacement" corrigido para "Replacement" 
-    fprintf(file, "Replacement policy: %s\n",
-            (strcmp(replace_pol, "LRU") == 0) ? replace_pol : "Random");
-    fprintf(file, "Main memory write/read time: %d ns\n\n", wr_time);
+    // cabeçalho de parâmetros
+    fprintf(file, "nome do arquivo: %s\n", in_filename);
+    fprintf(file, "Politica de escrita: %s\n", write_pol ? "write-back" : "write-through");
+    fprintf(file, "Tamanho do bloco: %d bytes\n", block_size);
+    fprintf(file, "Blocos: %d\n", blocks);
+    fprintf(file, "bloco por way: %d\n", set_blocks);
+    fprintf(file, "Tempo para hit: %d ns\n", hit_time);
+    // "Raplacement" corrigido para "Replacement"
+    fprintf(file, "Politica de substituicao: %s\n",
+            (strcmp(replace_pol, "LRU") == 0) ? replace_pol : "Aleatoria");
+    fprintf(file, "Tempo leitura/escrita memoria principal: %d ns\n\n", wr_time);
 
-    //  proteção  divisão por zero 
+    //  proteção  divisão por zero
     int total_hits   = hit_counter.write  + hit_counter.read;
     int total_misses = miss_counter.write + miss_counter.read;
 
@@ -297,8 +297,8 @@ int main(int argc, char *argv[]) {
     total_hitrate = (total_hits + total_misses > 0)
                     ? (float) total_hits / (total_hits + total_misses) : 0.0f;
 
-    //tabela de resultados 
-    fprintf(file, "Operations |   Writes  |   Reads   |   Total   |\n");
+    //tabela de resultados
+    fprintf(file, "Operacoes |   escritas  |   leituras   |   total   |\n");
     fprintf(file, "%*s |  %7d  |  %7d  |  %7d  |\n", 10, "Cache",
             in_counter.write, in_counter.read, in_counter.write + in_counter.read);
     fprintf(file, "%*s |  %7d  |  %7d  |  %7d  |\n", 10, "Main",
@@ -314,7 +314,7 @@ int main(int argc, char *argv[]) {
             w_hitrate * 100, r_hitrate * 100, total_hitrate * 100);
 
     avg_cachetime = total_hitrate * hit_time + (1.0f - total_hitrate) * (hit_time + wr_time);
-    fprintf(file, "Average Cache Time: %.4f ns\n\n", avg_cachetime);
+    fprintf(file, "Tempo médio de cache: %.4f ns\n\n", avg_cachetime);
 
     fclose(file);
     deallocateCache(cache, sets);
